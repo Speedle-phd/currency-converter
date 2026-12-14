@@ -1,0 +1,2 @@
+# Scripts run on Linux; CRLF breaks them ($'\r': command not found).
+*.sh text eol=lf

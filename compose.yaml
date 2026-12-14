@@ -1,5 +1,8 @@
 services:
   app:
+    # CI publishes this image per commit; the deploy picks the version with APP_TAG.
+    # `docker compose up -d --build` still builds from source instead.
+    image: ${APP_IMAGE:-ghcr.io/speedle-phd/currency-converter}:${APP_TAG:-main}
     build:
       context: .
       target: production

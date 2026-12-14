@@ -1,0 +1,31 @@
+# Weekly version updates. Every merged PR is a production deploy, so updates are grouped
+# and nothing merges automatically. New releases wait 7 days (security updates don't).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "deps" }
+    groups:
+      npm-minor-patch: { update-types: [minor, patch] }
+
+  - package-ecosystem: docker # Dockerfile FROM lines (tag + digest)
+    directory: "/"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "deps(docker)" }
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "deps(actions)" }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker-compose # CI tool images
+    directory: "/.github"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "deps(tools)" }

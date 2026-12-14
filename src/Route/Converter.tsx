@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeftRight, RefreshCw } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 import ConversionSection from '@/components/ConversionSection'
 import QuerySection from '@/components/QuerySection'
 import { ModeToggle } from '@/components/ModeToggle'
@@ -63,28 +63,35 @@ const Converter = () => {
    const isFetching = queryCurrencies.isFetching || queryRates.isFetching
    const staleRates = queryRates.data && Date.now() - queryRates.dataUpdatedAt >= CACHE_DURATION
 
+   const status = hasError
+      ? { label: 'Update failed', dot: 'bg-destructive' }
+      : !online
+         ? { label: 'Offline', dot: 'bg-amber-500' }
+         : isFetching
+            ? { label: 'Updating', dot: 'bg-primary animate-pulse' }
+            : { label: 'Live rates', dot: 'bg-primary' }
+
    return (
-      <main className='min-h-screen bg-gradient-to-b from-accent/70 via-background to-background px-4 py-8 sm:py-12'>
-         <div className='mx-auto max-w-3xl space-y-6'>
-            <header className='flex items-start justify-between gap-4'>
-               <div className='space-y-2'>
-                  <div className='text-muted-foreground flex items-center gap-2 text-sm font-medium'>
-                     <ArrowLeftRight aria-hidden='true' className='size-4' /> Currency tools
+      <main className='from-accent via-background to-background min-h-dvh bg-gradient-to-b px-4 py-6 sm:py-12'>
+         <div className='mx-auto max-w-2xl space-y-6'>
+            <header className='flex items-center justify-between gap-4'>
+               <div className='flex items-center gap-3'>
+                  <img src='/favicon.svg' alt='' className='size-10 shrink-0 rounded-xl shadow-sm sm:size-12' />
+                  <div>
+                     <h1 className='text-2xl font-bold tracking-tight sm:text-3xl'>Currency Converter</h1>
+                     <p className='text-muted-foreground text-sm'>Convert between many currencies at once.</p>
                   </div>
-                  <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>Currency Converter</h1>
-                  <p className='text-muted-foreground text-sm sm:text-base'>Compare currencies with daily exchange rates.</p>
                </div>
                <ModeToggle />
             </header>
 
-            <div className='bg-card space-y-6 rounded-xl border p-4 shadow-sm sm:p-6'>
+            <div className='bg-card space-y-6 rounded-2xl border p-4 shadow-lg shadow-primary/5 sm:p-6'>
                <QuerySection
                   data={queryCurrencies.data}
                   loading={queryCurrencies.isPending}
                   list={list}
                   onAdd={(currency) => setCurrencyList([...list, { ...currency, value: 0 }])}
                />
-               <div className='border-t' />
                <ConversionSection
                   data={queryRates.data}
                   list={list}
@@ -92,16 +99,19 @@ const Converter = () => {
                />
             </div>
 
-            <div className='text-muted-foreground flex flex-wrap items-center justify-between gap-3 text-sm' aria-live='polite'>
-               <div>
-                  {!online && <p>Offline. {queryRates.data ? 'Showing cached rates.' : 'Connect to load exchange rates.'}</p>}
+            <footer className='text-muted-foreground flex flex-wrap items-start justify-between gap-3 text-sm' aria-live='polite'>
+               <div className='min-w-0 flex-1 space-y-1'>
+                  <p className='text-foreground flex items-center gap-2 font-medium'>
+                     <span aria-hidden='true' className={`size-2 shrink-0 rounded-full ${status.dot}`} />
+                     {status.label}
+                  </p>
+                  {!online && <p>{queryRates.data ? 'Showing cached rates.' : 'Connect to load exchange rates.'}</p>}
                   {queryRates.data && (
                      <p>
                         Rates updated {new Date(queryRates.data.meta.last_updated_at).toLocaleString()}.
                         {staleRates && ' Cached rates are older than 24 hours.'}
                      </p>
                   )}
-                  {isFetching && <p>Updating currency data...</p>}
                   {hasError && (
                      <p role='alert' className='text-destructive'>
                         {queryCurrencies.error?.message || queryRates.error?.message || 'Unable to update currency data.'}
@@ -117,7 +127,7 @@ const Converter = () => {
                      <RefreshCw aria-hidden='true' /> Retry
                   </Button>
                )}
-            </div>
+            </footer>
          </div>
       </main>
    )

@@ -2,9 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Convert between many currencies at once with daily exchange rates." />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6faf8" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1714" />
     <title>Currency Converter</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a light flash (mirrors ThemeProvider).
+      try {
+        var t = localStorage.getItem('vite-ui-theme')
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.classList.add(t)
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
