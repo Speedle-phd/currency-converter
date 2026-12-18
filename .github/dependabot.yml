@@ -9,6 +9,13 @@ updates:
     commit-message: { prefix: "deps" }
     groups:
       npm-minor-patch: { update-types: [minor, patch] }
+    # These must move together by hand; a separate bump breaks `npm ci` (ERESOLVE).
+    ignore:
+      # Until typescript-eslint supports TypeScript 7 (8.x peer: <6.1.0).
+      - { dependency-name: typescript, versions: [">=6.1.0"] }
+      # @eslint/js must have the same major as eslint.
+      - { dependency-name: "@eslint/js", update-types: ["version-update:semver-major"] }
+      - { dependency-name: eslint, update-types: ["version-update:semver-major"] }
 
   - package-ecosystem: docker # Dockerfile FROM lines (tag + digest)
     directory: "/"
