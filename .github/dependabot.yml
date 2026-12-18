@@ -16,6 +16,10 @@ updates:
       # @eslint/js must have the same major as eslint.
       - { dependency-name: "@eslint/js", update-types: ["version-update:semver-major"] }
       - { dependency-name: eslint, update-types: ["version-update:semver-major"] }
+      # Vite 8 uses rolldown, whose unsigned Windows binary Smart App Control blocks on the
+      # dev PC (npm run build/dev fail). @vitejs/plugin-react 6 requires Vite 8.
+      - { dependency-name: vite, update-types: ["version-update:semver-major"] }
+      - { dependency-name: "@vitejs/plugin-react", update-types: ["version-update:semver-major"] }
 
   - package-ecosystem: docker # Dockerfile FROM lines (tag + digest)
     directory: "/"
