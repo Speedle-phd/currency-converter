@@ -61,7 +61,7 @@ const Converter = () => {
    const list = Array.isArray(currencyList) ? currencyList : []
    const hasError = queryCurrencies.isError || queryRates.isError
    const isFetching = queryCurrencies.isFetching || queryRates.isFetching
-   const staleRates = queryRates.data && Date.now() - queryRates.dataUpdatedAt >= CACHE_DURATION
+   const staleRates = queryRates.data && queryRates.isStale
 
    const status = hasError
       ? { label: 'Update failed', dot: 'bg-destructive' }
