@@ -46,7 +46,7 @@ jobs:
           persist-credentials: false # the token must not outlive this step
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 24 # same major as the build image (Dockerfile)
+          node-version: 26 # same major as the build image (Dockerfile)
           cache: npm
       - run: npm ci
       - run: npm run lint

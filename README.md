@@ -37,7 +37,7 @@ docker compose logs -f app
 
 `.github/workflows/ci.yml` runs on every pull request and every push to `main`:
 
-1. **Checks:** `npm run lint`, `npm test` and `npm run build` (Node 24, like the
+1. **Checks:** `npm run lint`, `npm test` and `npm run build` (Node 26, like the
    Dockerfile), plus actionlint, shellcheck and zizmor for the workflow and the deploy
    script. Pull requests also get a dependency review that fails on new HIGH/CRITICAL
    vulnerabilities.
