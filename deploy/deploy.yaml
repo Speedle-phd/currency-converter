@@ -1,0 +1,7 @@
+# How the server deploys this app (shared deploy: /opt/deploy on the server).
+# Read from the commit being deployed. All keys: /opt/deploy/configs/example.deploy.yaml
+images: [ghcr.io/speedle-phd/currency-converter]
+services: [app]
+start: services        # compose.yaml also has a dev service
+wait_seconds: 120
+source_label: https://github.com/Speedle-phd/currency-converter

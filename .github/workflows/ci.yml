@@ -63,7 +63,6 @@ jobs:
           persist-credentials: false
       - run: docker compose -f .github/compose.tools.yaml config --quiet
       - run: docker compose -f .github/compose.tools.yaml run --rm -T actionlint
-      - run: docker compose -f .github/compose.tools.yaml run --rm -T --entrypoint shellcheck actionlint deploy/deploy.sh
       # Online, so the audits that check pinned SHAs run too.
       - run: docker compose -f .github/compose.tools.yaml run --rm -T zizmor
         env:
@@ -114,33 +113,3 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=production
           cache-to: type=gha,mode=max,scope=production
-
-  # Starts this commit's image on the server. The SSH key can only run deploy/deploy.sh,
-  # which pulls, starts, waits for healthy and rolls back on failure.
-  # Secrets: SSH_HOST, SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS; optional SSH_PORT.
-  deploy:
-    name: Deploy to the server
-    needs: [image]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment: production # deploy history on GitHub; add required reviewers here for a manual gate
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false # never stop a deploy halfway
-    steps:
-      - name: Deploy ${{ github.sha }}
-        env:
-          SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_PORT: ${{ secrets.SSH_PORT }}
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          # Only the server's own host key is accepted (no trust on first use).
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key -p "${SSH_PORT:-22}" \
-            -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
-            "deploy@$SSH_HOST" "$GITHUB_SHA"
