@@ -15,7 +15,7 @@ COPY . .
 ARG VITE_CC_APIKEY
 RUN npm run build
 
-FROM nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae AS production
+FROM nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 AS production
 ENV PORT=8080
 ENV NGINX_ENVSUBST_FILTER=^PORT$
 COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
