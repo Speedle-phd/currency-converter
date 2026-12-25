@@ -113,3 +113,34 @@ jobs:
             org.opencontainers.image.revision=${{ github.sha }}
           cache-from: type=gha,scope=production
           cache-to: type=gha,mode=max,scope=production
+
+   # Starts this commit on the server. No secrets: GitHub signs a short-lived token for this
+  # repo and commit, the server checks it (https://speedle.dev/deploy) and deploys that commit:
+  # backup, pull, start, wait until healthy, roll back on failure.
+  deploy:
+    name: Deploy to the server
+    needs: [image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production # shows the deploy history on GitHub
+    permissions:
+      id-token: write # lets this job ask GitHub for the token; nothing else
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false # never stop a deploy halfway
+    steps:
+      - name: Deploy ${{ github.sha }}
+        env:
+          AUDIENCE: https://speedle.dev/deploy
+          DIGEST: ""
+        run: |
+          token="$(curl -sSf -G -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            --data-urlencode "audience=$AUDIENCE" "$ACTIONS_ID_TOKEN_REQUEST_URL" | jq -r .value)"
+          echo "::add-mask::$token"
+          body='{}'
+          [ -z "$DIGEST" ] || body="{\"digest\":\"$DIGEST\"}"
+          # The server streams the deploy log; its last line is "DEPLOY OK" or "DEPLOY FAILED (exit N)".
+          curl -sS -N --fail-with-body --max-time 1100 -X POST "$AUDIENCE" \
+            -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d "$body" | tee deploy.log
+          [ "$(tail -n 1 deploy.log)" = "DEPLOY OK" ]
